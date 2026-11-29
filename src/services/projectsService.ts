@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured, getErrorMessage } from '@/lib/supabase';
 import { Project, ProjectArchitecture } from '@/types';
 
 const ARCHITECTURE_DATA: Record<string, ProjectArchitecture> = {
@@ -119,7 +119,7 @@ export async function getPublishedProjects(): Promise<FetchProjectsResult> {
     };
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : 'An unexpected error occurred while fetching projects.';
+      getErrorMessage(err, 'An unexpected error occurred while fetching projects.');
     return {
       projects: [],
       error: message,

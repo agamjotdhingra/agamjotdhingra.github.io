@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, getErrorMessage, ensureFreshSession } from '@/lib/supabase';
 import { Project } from '@/types';
 import { normalizeTechStack } from '@/utils/formatters';
 
@@ -95,7 +95,7 @@ export const AdminProjectsManager: React.FC = () => {
         setProjects((data as Project[]) || []);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred.');
+      setError(getErrorMessage(err, 'An error occurred.'));
     } finally {
       setLoading(false);
     }
@@ -155,13 +155,14 @@ export const AdminProjectsManager: React.FC = () => {
     const newStatus = !project.is_published;
 
     try {
+      await ensureFreshSession();
       const { error: updateErr } = await supabase
         .from('projects')
         .update({ is_published: newStatus })
         .eq('id', project.id);
 
       if (updateErr) {
-        setError(`Failed to update status: ${updateErr.message}`);
+        setError(`Failed to update status: ${getErrorMessage(updateErr, 'unknown error')}`);
       } else {
         setProjects((prev) =>
           prev.map((p) => (p.id === project.id ? { ...p, is_published: newStatus } : p))
@@ -169,7 +170,7 @@ export const AdminProjectsManager: React.FC = () => {
         showSuccess(`"${project.title}" is now ${newStatus ? 'Published' : 'Draft'}.`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Update failed.');
+      setError(getErrorMessage(err, 'Update failed.'));
     }
   };
 
@@ -193,6 +194,7 @@ export const AdminProjectsManager: React.FC = () => {
     const otherOrder = other.display_order ?? swapIndex;
 
     try {
+      await ensureFreshSession();
       const { error: e1 } = await supabase
         .from('projects')
         .update({ display_order: otherOrder })
@@ -216,7 +218,7 @@ export const AdminProjectsManager: React.FC = () => {
         showSuccess(`Display order updated.`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Order update failed.');
+      setError(getErrorMessage(err, 'Order update failed.'));
     }
   };
 
@@ -260,6 +262,7 @@ export const AdminProjectsManager: React.FC = () => {
     };
 
     try {
+      await ensureFreshSession();
       if (isEditing && formData.id) {
         const { error: updateErr } = await supabase
           .from('projects')
@@ -277,7 +280,7 @@ export const AdminProjectsManager: React.FC = () => {
       handleCloseModal();
       fetchAllProjects();
     } catch (err) {
-      setModalError(err instanceof Error ? err.message : 'Failed to save project.');
+      setModalError(getErrorMessage(err, 'Failed to save project.'));
     } finally {
       setSubmitting(false);
     }
@@ -292,19 +295,20 @@ export const AdminProjectsManager: React.FC = () => {
     setDeleting(true);
 
     try {
+      await ensureFreshSession();
       const { error: delErr } = await supabase
         .from('projects')
         .delete()
         .eq('id', projectToDelete.id);
 
       if (delErr) {
-        setError(`Failed to delete: ${delErr.message}`);
+        setError(`Failed to delete: ${getErrorMessage(delErr, 'unknown error')}`);
       } else {
         setProjects((prev) => prev.filter((p) => p.id !== projectToDelete.id));
         showSuccess(`"${projectToDelete.title}" deleted.`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Delete failed.');
+      setError(getErrorMessage(err, 'Delete failed.'));
     } finally {
       setDeleting(false);
       setProjectToDelete(null);

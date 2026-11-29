@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, getErrorMessage, ensureFreshSession } from '@/lib/supabase';
 import { Profile } from '@/types';
 
 // ---------------------------------------------------------------------------
@@ -133,7 +133,7 @@ export const AdminProfileManager: React.FC = () => {
         populateForm(data as Profile);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error loading profile.');
+      setError(getErrorMessage(err, 'Error loading profile.'));
     } finally {
       setLoading(false);
     }
@@ -190,6 +190,7 @@ export const AdminProfileManager: React.FC = () => {
     };
 
     try {
+      await ensureFreshSession();
       const { error: updateErr } = await supabase
         .from('profile')
         .update(payload)
@@ -201,7 +202,7 @@ export const AdminProfileManager: React.FC = () => {
       setTimeout(() => setSuccessMsg(null), 4000);
       fetchProfile();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update profile.');
+      setError(getErrorMessage(err, 'Failed to update profile.'));
     } finally {
       setSaving(false);
     }
