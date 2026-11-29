@@ -21,6 +21,30 @@ function validateUrl(value: string, label: string): string | null {
   }
 }
 
+/** URL-safe slug from a title, e.g. "Prevntiv — Healthcare" → "prevntiv-healthcare". */
+function slugify(title: string): string {
+  const base = title
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+    .replace(/-+$/g, '');
+  return base || 'project';
+}
+
+/** First free slug ("x", "x-2", "x-3"…) among existing projects, ignoring the one being edited. */
+function uniqueSlug(title: string, projects: Project[], excludeId?: string | number): string {
+  const taken = new Set(
+    projects.filter((p) => p.id !== excludeId && p.slug).map((p) => p.slug as string),
+  );
+  const base = slugify(title);
+  let candidate = base;
+  for (let n = 2; taken.has(candidate); n++) candidate = `${base}-${n}`;
+  return candidate;
+}
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -261,18 +285,22 @@ export const AdminProjectsManager: React.FC = () => {
       display_order: isNaN(displayOrderNum) ? 0 : displayOrderNum,
     };
 
+    // projects.slug is NOT NULL: generate one on create; on edit keep the existing slug so links don't change.
+    const existing = isEditing && formData.id ? projects.find((p) => p.id === formData.id) : undefined;
+    const slug = existing?.slug || uniqueSlug(payload.title, projects, formData.id);
+
     try {
       await ensureFreshSession();
       if (isEditing && formData.id) {
         const { error: updateErr } = await supabase
           .from('projects')
-          .update(payload)
+          .update({ ...payload, slug })
           .eq('id', formData.id);
 
         if (updateErr) throw updateErr;
         showSuccess(`"${payload.title}" updated successfully.`);
       } else {
-        const { error: insertErr } = await supabase.from('projects').insert([payload]);
+        const { error: insertErr } = await supabase.from('projects').insert([{ ...payload, slug }]);
         if (insertErr) throw insertErr;
         showSuccess(`"${payload.title}" created successfully.`);
       }
