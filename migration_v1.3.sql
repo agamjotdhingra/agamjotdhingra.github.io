@@ -1,10 +1,11 @@
 -- =============================================================================
 -- Portfolio v1.3 — Projects & Profile RLS policies
--- Purpose: Guarantee the admin can INSERT / UPDATE / DELETE projects and update
---          the profile, while the public can only read published projects.
---          Without an admin INSERT policy, "Create Project" fails with
---          "new row violates row-level security policy".
+-- Purpose: Record the live access rules for projects and profile in the repo:
+--          the admin can INSERT / UPDATE / DELETE, the public can only read
+--          published projects and the profile.
 -- Safety: Idempotent — safe to run multiple times. No data is modified.
+-- Note: Policy names match the ones already live in production, so re-running
+--       this replaces them in place instead of adding duplicates.
 -- Run in: Supabase Dashboard → SQL Editor.
 -- =============================================================================
 
@@ -18,38 +19,38 @@ ALTER TABLE public.projects ALTER COLUMN created_at    SET DEFAULT NOW();
 -- ---------------------------------------------------------------------------
 -- projects
 -- ---------------------------------------------------------------------------
-DROP POLICY IF EXISTS "Public can view published projects" ON public.projects;
-CREATE POLICY "Public can view published projects"
+DROP POLICY IF EXISTS "Public reads published projects" ON public.projects;
+CREATE POLICY "Public reads published projects"
   ON public.projects
   FOR SELECT
   TO anon, authenticated
   USING (is_published = true);
 
-DROP POLICY IF EXISTS "Admin exclusive full access to projects" ON public.projects;
-CREATE POLICY "Admin exclusive full access to projects"
+DROP POLICY IF EXISTS "Admin manages projects" ON public.projects;
+CREATE POLICY "Admin manages projects"
   ON public.projects
   FOR ALL
   TO authenticated
-  USING (auth.uid() = '855f8ee7-54e7-4137-b86a-ad6e1bc53f96'::uuid)
-  WITH CHECK (auth.uid() = '855f8ee7-54e7-4137-b86a-ad6e1bc53f96'::uuid);
+  USING ((SELECT auth.uid()) = '855f8ee7-54e7-4137-b86a-ad6e1bc53f96'::uuid)
+  WITH CHECK ((SELECT auth.uid()) = '855f8ee7-54e7-4137-b86a-ad6e1bc53f96'::uuid);
 
 -- ---------------------------------------------------------------------------
 -- profile
 -- ---------------------------------------------------------------------------
-DROP POLICY IF EXISTS "Public can view profile" ON public.profile;
-CREATE POLICY "Public can view profile"
+DROP POLICY IF EXISTS "Public can read profile" ON public.profile;
+CREATE POLICY "Public can read profile"
   ON public.profile
   FOR SELECT
   TO anon, authenticated
   USING (true);
 
-DROP POLICY IF EXISTS "Admin exclusive full access to profile" ON public.profile;
-CREATE POLICY "Admin exclusive full access to profile"
+DROP POLICY IF EXISTS "Admin manages profile" ON public.profile;
+CREATE POLICY "Admin manages profile"
   ON public.profile
   FOR ALL
   TO authenticated
-  USING (auth.uid() = '855f8ee7-54e7-4137-b86a-ad6e1bc53f96'::uuid)
-  WITH CHECK (auth.uid() = '855f8ee7-54e7-4137-b86a-ad6e1bc53f96'::uuid);
+  USING ((SELECT auth.uid()) = '855f8ee7-54e7-4137-b86a-ad6e1bc53f96'::uuid)
+  WITH CHECK ((SELECT auth.uid()) = '855f8ee7-54e7-4137-b86a-ad6e1bc53f96'::uuid);
 
 -- Table privileges (RLS still applies on top of these).
 GRANT SELECT ON public.projects, public.profile TO anon;
