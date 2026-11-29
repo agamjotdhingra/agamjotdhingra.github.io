@@ -1,0 +1,47 @@
+name: Keep Supabase alive
+
+# Supabase free-tier projects are paused after ~7 days without database
+# activity, which makes the portfolio show no projects and the admin portal
+# fail to save. This job runs a real read query every 3 days so the project
+# never goes idle.
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *'   # 06:17 UTC every 3 days
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # lets the job re-enable itself (see last step)
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+      SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Query Supabase
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY secrets are missing."
+            exit 1
+          fi
+          for i in 1 2 3; do
+            status=$(curl -s -o /tmp/body.json -w '%{http_code}' --max-time 30 \
+              "$SUPABASE_URL/rest/v1/projects?select=id&limit=1" \
+              -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY")
+            echo "Attempt $i → HTTP $status"
+            if [ "$status" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "::error::Supabase did not respond with 200. It may already be paused — restore it from the Supabase dashboard."
+          cat /tmp/body.json || true
+          exit 1
+
+      # GitHub disables scheduled workflows after 60 days without repo activity.
+      # Re-enabling via the API resets that timer so this job keeps running.
+      - name: Keep this workflow enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-alive.yml/enable"
