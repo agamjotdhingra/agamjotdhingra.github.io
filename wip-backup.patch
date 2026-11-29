@@ -1,0 +1,528 @@
+diff --git a/src/components/layout/Navbar.tsx b/src/components/layout/Navbar.tsx
+index 7ad2cef..16dd76d 100644
+--- a/src/components/layout/Navbar.tsx
++++ b/src/components/layout/Navbar.tsx
+@@ -1,6 +1,7 @@
+ import React, { useState, useEffect } from 'react';
+ 
+ const NAV_LINKS = [
++  { label: 'Hero', href: '#hero' },
+   { label: 'Domains', href: '#domains' },
+   { label: 'About', href: '#about' },
+   { label: 'Projects', href: '#projects' },
+@@ -9,7 +10,6 @@ const NAV_LINKS = [
+ ];
+ 
+ export const Navbar: React.FC = () => {
+-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+   const [scrolled, setScrolled] = useState(false);
+ 
+   useEffect(() => {
+@@ -22,103 +22,59 @@ export const Navbar: React.FC = () => {
+ 
+   return (
+     <header
+-      className={`sticky top-0 z-50 w-full transition-all duration-200 ${
+-        scrolled
+-          ? 'border-b border-[#1c1e24] bg-[#0a0a0c]/90 backdrop-blur-md'
+-          : 'border-b border-transparent bg-transparent'
+-      }`}
++      className={`sticky top-0 z-50 w-full transition-all duration-300 ${scrolled
++        ? 'border-b border-zinc-700 bg-zinc-950/90 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.3)]'
++        : 'bg-transparent border-b border-transparent'}`}
+     >
+-      <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5 sm:px-8">
+-        {/* Brand */}
++      <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4 sm:px-8">
+         <a
+           href="#hero"
+-          className="group flex items-center gap-3 transition-opacity hover:opacity-80"
++          className="group flex items-center gap-3 transition-all duration-300 hover:opacity-90"
+         >
+-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#272930] bg-[#111215] font-mono text-xs font-medium text-zinc-300">
++          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-800 bg-zinc-950 font-mono text-xs font-medium text-zinc-300">
+             AD
+           </div>
+           <div className="flex flex-col">
+-            <span className="text-sm font-semibold tracking-tight text-zinc-100 group-hover:text-white transition-colors">
++            <span className="text-sm font-semibold tracking-tight text-zinc-100 group-hover:text-[var(--accent)] transition-colors">
+               Agamjot Singh Dhingra
+             </span>
+-            <span className="text-[11px] text-zinc-500">
+-              ENC · Thapar Institute of Eng. &amp; Tech
++            <span className="text-[10px] text-zinc-500">
++              ENC · Thapar Institute of Engineering and Technology
+             </span>
+           </div>
+         </a>
+ 
+-        {/* Desktop Navigation */}
+-        <div className="hidden items-center gap-8 md:flex">
+-          <nav className="flex items-center gap-6 text-xs font-medium text-zinc-400">
+-            {NAV_LINKS.map((link) => (
+-              <a
+-                key={link.label}
+-                href={link.href}
+-                className="transition-colors hover:text-zinc-100"
+-              >
+-                {link.label}
+-              </a>
+-            ))}
+-          </nav>
++        <nav className="hidden items-center gap-8 md:flex space-x-8">
++          {NAV_LINKS.map((link) => (
++            <a
++              key={link.label}
++              href={link.href}
++              className="relative font-medium text-zinc-400 transition-colors hover:text-[var(--accent)] group-after:after:absolute group-after:after:-bottom-1/2 group-after:after:left-1/2 group-after:after:-translate-x-1/2 group-after:after:h-0.5 group-after:after:w-0 group-after:after:bg-[var(--accent)] group-after:after:transition-all group-after:after:duration-300"
++            >
++              {link.label}
++            </a>
++          ))}
++        </nav>
+ 
+-          <div className="h-3 w-px bg-[#272930]" />
++        <div className="h-1 w-px bg-zinc-600" />
+ 
+-          <a
+-            href="#contact"
+-            className="rounded-full border border-[#2a2d36] bg-[#141519] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
+-          >
+-            Get in touch
+-          </a>
+-        </div>
+-
+-        {/* Mobile Hamburger */}
+-        <div className="flex md:hidden">
+-          <button
+-            type="button"
+-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+-            className="rounded-lg p-2 text-zinc-400 hover:bg-[#141519] hover:text-zinc-200 focus:outline-none"
+-            aria-label="Toggle navigation menu"
+-            aria-expanded={mobileMenuOpen}
++        <a
++          href="#contact"
++          className="flex items-center gap-2 rounded-md border border-zinc-700 bg-transparent px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-accent hover:text-accent"
++        >
++          Get in touch
++          <svg
++            className="h-3.5 w-3.5"
++            viewBox="0 0 24 24"
++            fill="none"
++            stroke="currentColor"
++            strokeWidth="1.75"
++            aria-hidden="true"
+           >
+-            {mobileMenuOpen ? (
+-              <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24">
+-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+-              </svg>
+-            ) : (
+-              <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24">
+-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+-              </svg>
+-            )}
+-          </button>
+-        </div>
++            <path d="M5 12h14M12 5l7 7-7 7" />
++          </svg>
++        </a>
+       </div>
+-
+-      {/* Mobile Drawer */}
+-      {mobileMenuOpen && (
+-        <div className="border-b border-[#1c1e24] bg-[#0d0e11] px-6 py-5 md:hidden">
+-          <nav className="flex flex-col space-y-3 text-sm text-zinc-300">
+-            {NAV_LINKS.map((link) => (
+-              <a
+-                key={link.label}
+-                href={link.href}
+-                onClick={() => setMobileMenuOpen(false)}
+-                className="py-1 transition-colors hover:text-white"
+-              >
+-                {link.label}
+-              </a>
+-            ))}
+-            <div className="pt-2">
+-              <a
+-                href="#contact"
+-                onClick={() => setMobileMenuOpen(false)}
+-                className="inline-block rounded-lg border border-[#2a2d36] bg-[#141519] px-4 py-2 text-xs font-medium text-zinc-200"
+-              >
+-                Get in touch
+-              </a>
+-            </div>
+-          </nav>
+-        </div>
+-      )}
+     </header>
+   );
+ };
+\ No newline at end of file
+diff --git a/src/components/sections/AboutSection.tsx b/src/components/sections/AboutSection.tsx
+index cf2561a..3753a46 100644
+--- a/src/components/sections/AboutSection.tsx
++++ b/src/components/sections/AboutSection.tsx
+@@ -17,22 +17,24 @@ const SKILL_GROUPS = [
+ 
+ export const AboutSection: React.FC = () => {
+   return (
+-    <section id="about" className="w-full border-t border-[#1c1e24] px-6 py-20 sm:px-8 sm:py-28">
+-      <div className="mx-auto max-w-5xl">
+-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
+-          {/* Narrative Column */}
+-          <div className="space-y-6 text-left lg:col-span-6">
++    <section
++      id="about"
++      className="w-full border-t border-zinc-700 bg-zinc-950 py-24 sm:py-32"
++    >
++      <div className="mx-auto max-w-5xl px-6 sm:px-8">
++        <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center">
++          <div className="space-y-8 text-left">
+             <span className="text-xs font-mono font-medium tracking-wider text-zinc-400 uppercase">
+               About
+             </span>
+ 
+-            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
++            <h2 className="text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl leading-[1.2]">
+               Studying at the intersection of circuits, software, and intelligence.
+             </h2>
+ 
+-            <div className="space-y-4 text-base leading-relaxed text-zinc-400">
++            <div className="space-y-6 text-base leading-relaxed text-zinc-500">
+               <p>
+-                I am an Electronics and Computer Engineering (ENC) undergraduate at Thapar Institute of Engineering and Technology in Patiala, Punjab (batch 2025–2029).
++                I am an Electronics and Computer Engineering (ENC) undergraduate at Thapar Institute of Engineering and Technology in Patiala, Punjab (batch 2025-2029).
+               </p>
+               <p>
+                 My academic focus combines electrical engineering fundamentals with modern computing principles. I am fascinated by understanding systems all the way from semiconductor physics and logic gates to high-level web applications and applied machine learning models.
+@@ -43,17 +45,16 @@ export const AboutSection: React.FC = () => {
+             </div>
+           </div>
+ 
+-          {/* Technical Disciplines Column */}
+-          <div className="space-y-8 text-left lg:col-span-6 lg:pt-8">
+-            <div className="rounded-2xl border border-[#1e2026] bg-[#101114] p-6 sm:p-8">
+-              <h3 className="text-sm font-semibold tracking-tight text-zinc-200">
++          <div className="space-y-8 lg:pt-8">
++            <div className="rounded-2xl border border-zinc-700 bg-zinc-950 p-8 sm:p-10">
++              <h3 className="text-sm font-semibold tracking-tight text-zinc-300">
+                 Academic Background
+               </h3>
+-              <p className="mt-1 text-xs text-zinc-400">
++              <p className="mt-1 text-xs text-zinc-500">
+                 Thapar Institute of Engineering and Technology · Patiala
+               </p>
+-              <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+-                B.E. in Electronics and Computer Engineering (ENC), 2025–2029. Focus areas include circuit analysis, digital systems, object-oriented programming, data structures, and computer organization.
++              <p className="mt-2 text-xs leading-relaxed text-zinc-500">
++                B.E. in Electronics and Computer Engineering (ENC), 2025-2029. Focus areas include circuit analysis, digital systems, object-oriented programming, data structures, and computer organization.
+               </p>
+             </div>
+ 
+@@ -72,7 +73,7 @@ export const AboutSection: React.FC = () => {
+                       {group.skills.map((skill) => (
+                         <span
+                           key={skill}
+-                          className="rounded-md border border-[#23252c] bg-[#131418] px-2.5 py-1 text-xs text-zinc-300"
++                          className="rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-xs text-zinc-400"
+                         >
+                           {skill}
+                         </span>
+@@ -87,4 +88,4 @@ export const AboutSection: React.FC = () => {
+       </div>
+     </section>
+   );
+-};
+\ No newline at end of file
++};
+diff --git a/src/components/sections/HeroSection.tsx b/src/components/sections/HeroSection.tsx
+index c21dac1..7f3a9b5 100644
+--- a/src/components/sections/HeroSection.tsx
++++ b/src/components/sections/HeroSection.tsx
+@@ -10,9 +10,7 @@ export const HeroSection: React.FC = () => {
+   const fetchProfile = useCallback(async () => {
+     setLoading(true);
+     setError(null);
+-
+     const result = await getProfile();
+-
+     if (result.error) {
+       setError(result.error);
+       setProfile(null);
+@@ -20,7 +18,6 @@ export const HeroSection: React.FC = () => {
+       setProfile(result.profile);
+       setError(null);
+     }
+-
+     setLoading(false);
+   }, []);
+ 
+@@ -35,36 +32,41 @@ export const HeroSection: React.FC = () => {
+ 
+   return (
+     <section
+-      id="hero"
+-      className="relative w-full px-6 pt-20 pb-24 sm:px-8 sm:pt-28 sm:pb-32"
++      id='hero'
++      className='relative w-full min-h-screen [max-height:100vh] overflow-hidden px-6 pt-20 sm:px-8 sm:pt-28 sm:pb-32'
++      style={{ overflowX: 'hidden' }}
+     >
+-      <div className="mx-auto max-w-5xl">
++      <div className='mx-auto max-w-5xl w-full grid lg:grid-cols-2 gap-12 lg:gap-16 items-center min-h-[70vh] relative overflow-hidden'>
++        {/* Visual accent background shapes */}
++        <div className="absolute -top-4 -right-4 w-64 h-64 rounded-full" style={{ backgroundColor: '#00d4aa', opacity: 0.2 }} aria-hidden='true' />
++        <div className="absolute -bottom-4 -left-4 w-96 h-96 rounded-full" style={{ backgroundColor: '#00d4aa', opacity: 0.1 }} aria-hidden='true' />
++
+         {/* Loading Skeleton */}
+         {loading && (
+-          <div className="max-w-3xl space-y-6 animate-pulse" role="status" aria-label="Loading profile">
+-            <div className="h-4 w-44 rounded bg-zinc-800" />
+-            <div className="h-14 w-3/4 rounded-lg bg-zinc-800" />
+-            <div className="h-6 w-1/2 rounded bg-zinc-850" />
+-            <div className="space-y-2 pt-2">
+-              <div className="h-4 w-full rounded bg-zinc-850" />
+-              <div className="h-4 w-5/6 rounded bg-zinc-850" />
++          <div className='max-w-3xl space-y-6 animate-pulse' role='status' aria-label='Loading profile'>
++            <div className='h-4 w-44 rounded bg-zinc-800' />
++            <div className='h-14 w-3/4 rounded-lg bg-zinc-800' />
++            <div className='h-6 w-1/2 rounded bg-zinc-850' />
++            <div className='space-y-2 pt-2'>
++              <div className='h-4 w-full rounded bg-zinc-850' />
++              <div className='h-4 w-5/6 rounded bg-zinc-850' />
+             </div>
+-            <div className="flex gap-4 pt-4">
+-              <div className="h-10 w-32 rounded-full bg-zinc-800" />
+-              <div className="h-10 w-32 rounded-full bg-zinc-850" />
++            <div className='flex gap-4 pt-4'>
++              <div className='h-10 w-32 rounded-full bg-zinc-800' />
++              <div className='h-10 w-32 rounded-full bg-zinc-850' />
+             </div>
+           </div>
+         )}
+ 
+         {/* Error State */}
+         {!loading && error && (
+-          <div className="max-w-md rounded-2xl border border-zinc-800 bg-[#121316] p-6 text-left">
+-            <p className="text-xs font-medium text-red-400">Unable to load profile data.</p>
+-            <p className="mt-1 text-xs text-zinc-500">{error}</p>
++          <div className='max-w-md rounded-2xl border border-zinc-800 bg-[#121316] p-6 text-left'>
++            <p className='text-xs font-medium text-red-400'>Unable to load profile data.</p>
++            <p className='mt-1 text-xs text-zinc-500'>{error}</p>
+             <button
+-              type="button"
++              type='button'
+               onClick={fetchProfile}
+-              className="mt-4 rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-1.5 text-xs text-zinc-200 hover:text-white"
++              className='mt-4 rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-1.5 text-xs text-zinc-200 hover:text-white'
+             >
+               Try again
+             </button>
+@@ -73,83 +75,112 @@ export const HeroSection: React.FC = () => {
+ 
+         {/* Profile Content */}
+         {!loading && !error && profile && (
+-          <div className="max-w-3xl space-y-8 text-left">
+-            {/* Identity Subhead */}
+-            <div className="flex items-center gap-3 text-xs tracking-wide text-zinc-400">
+-              <span className="font-mono font-medium text-zinc-400">
+-                ENC · Thapar Institute of Engineering and Technology
+-              </span>
+-              <span className="h-1 w-1 rounded-full bg-zinc-600" />
+-              <span className="font-mono text-zinc-400">2025–2029</span>
++          <div className='flex flex-col lg:flex-row gap-8 lg:items-center'>
++            {/* Profile Image */}
++            <div className='relative lg:w-1/3 lg:h-[400px]'>
++              <img
++                src={profile.avatar_url || '/placeholder-avatar.svg'}
++                alt={profile.full_name}
++                className='rounded-3xl w-full h-full object-cover ring-2 ring-zinc-800 transition-transform hover:scale-105'
++                loading='lazy'
++              />
++              <div
++                className='absolute -inset-4 -inset-4 rounded-3xl opacity-20 border-2 border-t-[rgba(0,212,170,0.5)] pointer-events-none'
++              />
+             </div>
+ 
+-            {/* Headline */}
+-            <div>
+-              <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-6xl sm:leading-[1.12]">
+-                Agamjot Singh Dhingra
+-              </h1>
+-              <p className="mt-4 text-xl font-normal text-zinc-400 sm:text-2xl sm:leading-relaxed font-editorial italic">
+-                {profile.headline || 'Electronics and Computer Engineering student exploring software, hardware systems, and artificial intelligence.'}
+-              </p>
+-            </div>
++            {/* Identity Content */}
++            <div className='flex-1 space-y-6'>
++              {/* Identity Subhead */}
++              <div className='flex items-center gap-3 text-xs tracking-wide text-zinc-400'>
++                <span className='font-mono font-medium text-zinc-400'>
++                  ENC · Thapar Institute of Engineering and Technology
++                </span>
++                <span className='h-1 w-1 rounded-full bg-zinc-600' />
++                <span className='font-mono text-zinc-400'>2025–2029</span>
++              </div>
++
++              {/* Headline */}
++              <div className='space-y-3'>
++                <h1 className='text-5xl font-semibold tracking-tight text-[#0a0a0a] sm:text-6xl sm:leading-[1.1]'>
++                  Agamjot Singh Dhingra
++                </h1>
++                <p className='mt-4 text-xl font-normal text-zinc-400 sm:text-2xl sm:leading-relaxed font-editorial italic'>
++                  {profile.headline || 'Electronics and Computer Engineering student exploring software, hardware systems, and artificial intelligence.'}
++                </p>
++              </div>
+ 
+-            {/* Authentic Narrative Bio */}
+-            <p className="max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg sm:leading-relaxed">
+-              {profile.bio}
+-            </p>
++              {/* Authentic Narrative Bio */}
++              <p className='max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg'>
++                {profile.bio}
++              </p>
+ 
+-            {/* Action Links & Socials */}
+-            <div className="flex flex-wrap items-center gap-4 pt-2">
+-              <a
+-                href="#projects"
+-                className="inline-flex items-center justify-center rounded-full bg-zinc-100 px-5 py-2.5 text-xs font-medium text-zinc-950 transition-colors hover:bg-white"
+-              >
+-                Selected Projects
+-              </a>
++              {/* Action Links & Socials */}
++              <div className='flex flex-wrap items-center gap-4 pt-2'>
++                <a
++                  href='#projects'
++                  className='inline-flex items-center justify-center rounded-full bg-[#00d4aa] px-5 py-2.5 text-xs font-medium text-zinc-950 transition-colors hover:bg-white'
++                >
++                  Selected Projects
++                </a>
+ 
+-              <a
+-                href="#contact"
+-                className="inline-flex items-center justify-center rounded-full border border-zinc-700 bg-transparent px-5 py-2.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
+-              >
+-                Contact
+-              </a>
++                <a
++                  href='#contact'
++                  className='inline-flex items-center justify-center rounded-full border border-zinc-700 bg-transparent px-5 py-2.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white'
++                >
++                  Contact
++                </a>
+ 
+-              {hasSocials && (
+-                <div className="flex items-center gap-4 pl-2 text-xs text-zinc-400">
+-                  {hasGithub && (
+-                    <a
+-                      href={profile.github_url!}
+-                      target="_blank"
+-                      rel="noopener noreferrer"
+-                      className="transition-colors hover:text-zinc-200"
+-                    >
+-                      GitHub
+-                    </a>
+-                  )}
+-                  {hasLinkedin && (
+-                    <a
+-                      href={profile.linkedin_url!}
+-                      target="_blank"
+-                      rel="noopener noreferrer"
+-                      className="transition-colors hover:text-zinc-200"
+-                    >
+-                      LinkedIn
+-                    </a>
+-                  )}
+-                  {hasEmail && (
+-                    <a
+-                      href={`mailto:${profile.email}`}
+-                      className="transition-colors hover:text-zinc-200"
+-                    >
+-                      Email
+-                    </a>
+-                  )}
+-                </div>
+-              )}
++                {hasSocials && (
++                  <div className='flex items-center gap-4 pl-2 text-xs text-zinc-400'>
++                    {hasGithub && (
++                      <a
++                        href={profile.github_url!}
++                        target='_blank'
++                        rel='noopener noreferrer'
++                        className='transition-colors hover:text-zinc-200'
++                      >
++                        GitHub
++                      </a>
++                    )}
++                    {hasLinkedin && (
++                      <a
++                        href={profile.linkedin_url!}
++                        target='_blank'
++                        rel='noopener noreferrer'
++                        className='transition-colors hover:text-zinc-200'
++                      >
++                        LinkedIn
++                      </a>
++                    )}
++                    {hasEmail && (
++                      <a
++                        href={`mailto:${profile.email}`}
++                        className='transition-colors hover:text-zinc-200'
++                      >
++                        Email
++                      </a>
++                    )}
++                  </div>
++                )}
++              </div>
+             </div>
+           </div>
+         )}
+       </div>
++
++      {/* Scroll Indicator */}
++      {!loading && !error && profile && (
++        <div
++          className='absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-zinc-400 pointer-events-none'
++        >
++          <span className='text-xs uppercase tracking-wider'>Scroll</span>
++          <div className='w-6 h-6 border-2 border-zinc-700 rounded-full flex items-center justify-center'>
++            <span className='block h-1.5 w-1.5 bg-[#00d4aa] rounded-full animate-bounce' />
++          </div>
++          <span className='text-xs opacity-50'>to explore</span>
++        </div>
++      )}
+     </section>
+   );
+-};
+\ No newline at end of file
++};
+diff --git a/tailwind.config.js b/tailwind.config.js
+index e06908d..b828d06 100644
+--- a/tailwind.config.js
++++ b/tailwind.config.js
+@@ -1,4 +1,6 @@
+ /** @type {import('tailwindcss').Config} */
++import { type } from 'tailwindcss'
++
+ export default {
+   content: [
+     "./index.html",
+@@ -21,9 +23,13 @@ export default {
+           hairline: '#1c1e24',
+           hover: '#2a2d36',
+         },
++        accent: {
++          DEFAULT: '#00d4aa',
++          soft: 'rgba(0, 212, 170, 0.15)',
++        },
++        ...import.meta.env.VITE_SUPABASE_URL ? {} : {},
+       },
+     },
+   },
+   plugins: [],
+ };
+-

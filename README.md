@@ -98,6 +98,25 @@ The dynamic Projects section queries the `projects` table for records where `is_
 | `github_url` | `text` (nullable) | URL to GitHub repository |
 | `live_url` | `text` (nullable) | URL to live demo or production deployment |
 | `is_published` | `boolean` | Flag controlling public visibility |
+| `display_order` | `integer` | Lower numbers appear first (default `0`) |
+
+### Migrations & access rules
+
+Run these in the Supabase SQL Editor, in order. All are idempotent.
+
+| File | What it does |
+| :--- | :--- |
+| `migration_v1.1.sql` | Contact columns on `profile`, `display_order` on `projects` |
+| `migration_v1.2.sql` | `notebook_entries` and `explorations` tables with RLS |
+| `migration_v1.3.sql` | Row-level security for `projects` and `profile`: admin full access, public read-only |
+
+## Keeping the site alive
+
+Supabase free-tier projects pause after ~7 days without database activity, which empties the public site and breaks admin saves. The **Keep Supabase alive** workflow (`.github/workflows/keep-alive.yml`) queries the database every 3 days and re-enables itself so GitHub doesn't switch it off. If the project is ever already paused, click **Restore** in the Supabase dashboard once.
+
+## Troubleshooting admin saves
+
+The admin portal shows the real Supabase error and renews the admin session before every write. If a save is still rejected with a permission error, sign out and back in; if it persists, re-run `migration_v1.3.sql`.
 
 ## Project Structure
 
